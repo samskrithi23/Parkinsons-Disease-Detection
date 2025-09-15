@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+      background: url("{{ url_for('static', filename='bc.jpg') }}") no-repeat center center fixed;
+      background-size: cover;  /* Ensure background covers the entire screen */
+      background-position: center 20%; /* Shifts the image slightly down */
+
+      color: #fff;
+    }
+
+    /* Video Background */
+    #bg-video {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      min-width: 100%;
+      min-height: 100%;
+      z-index: -1;
+      object-fit: cover;
+      filter: brightness(0.5);
+    }
+
+    /* Content Wrapper */
+    .content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Header */
+    header {
+      background-color: #1d6fa5;
+      padding: 40px 20px;  /* Increased padding for spacing */
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo {
+      font-size: 48px;
+      font-weight: bold;
+      color: #111;
+      text-shadow: 1px 1px 2px #ccc;
+    }
+
+    /* Welcome Box */
+    .new1 {
+      background-color: #1d6fa5;
+      color: #f4f4f4;
+      margin: auto;
+      padding: 30px 40px;
+      width: 60%;
+      max-width: 700px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px #1d6fa5;
+      animation: slide 1.8s ease-out forwards;
+      text-align: center;
+    }
+
+    .new1 h1, .new1 h2 {
+      margin-bottom: 16px;
+    }
+
+    .button {
+      margin-top: 20px;
+    }
+
+    .button input[type="submit"] {
+      background-color: #1d6fa5;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 20px;
+      color: #111;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .button input[type="submit"]:hover {
+      background-color: #e0ffff;
+      transform: scale(1.03);
+    }
+
+    .footer {
+      background-color: rgba(255, 255, 255, 0);
+      padding: 30px 20px;
+      text-align: center;
+      font-size: 18px;
+      backdrop-filter: blur(6px);
+      border-top: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .footer h2 {
+      color: #1d6fa5;
+      font-size: 24px;
+      margin-bottom: 20px;
+      text-shadow: 1px 1px 2px #1d6fa5;
+    }
+
+    .footer a {
+      display: inline-block;
+      margin: 10px 15px;
+      padding: 10px 20px;
+      color: #ffffff;
+      background-color: #1d6fa5;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .footer a:hover {
+      background-color:black;
+      color: #000;
+      transform: scale(1.05);
+      text-decoration: none;
+    }
+
+    /* Animation */
+    @keyframes slide {
+      0% { transform: translateY(100px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .new1 {
+        width: 85%;
+        padding: 20px;
+      }
+
+      .logo {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Video -->
+  <video autoplay muted loop id="bg-video">
+    <source src="parkinsons_video.mp4" type="video/mp4">
+  </video>
+
+  <!-- Foreground Content -->
+  <div class="content">
+    <form onsubmit="return validateForm()">
+      <header style="background-color: #1d6fa5;">
+        <div class="logo" style="color:#fff;font-size: 50px;">Parkinson's Disease Detection</div>
+      </header>
+
+      <div class="new1">
+        <h1><b>Welcome to Parkinson’s Disease Detection</b></h1><br>
+        <h2><b>This platform helps in the detection of Parkinson’s Disease.</b></h2><br>
+        <h2><b>Click below to begin your health check-up.</b></h2><br>
+      </div>
+
+      <div class="footer">
+        <h2 style="text-align: center;">Quick Links</h2>
+        <a href="/about" style="color: rgb(255, 255, 255);">About Parkinson's</a>
+        <a href="/start" style="color: rgb(253, 252, 252);">Start Test</a>
+        <a href="{{ url_for('user_profile') }}" style="color:rgb(253, 253, 253);">User Profile</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

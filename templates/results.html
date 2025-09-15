@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Results</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #e0f2f1, #e3f2fd);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .results-container {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    h1 {
+      color: #004d40;
+      margin-bottom: 20px;
+      font-size: 32px;
+    }
+
+    h2 {
+      color: #00796b;
+      margin-top: 20px;
+      font-size: 22px;
+    }
+
+    h3 {
+      color: #37474f;
+      margin-top: 30px;
+      font-size: 18px;
+    }
+
+    img {
+      margin-top: 10px;
+      max-width: 100%;
+      border: 2px solid #00796b;
+      border-radius: 10px;
+    }
+
+    p {
+      color: #616161;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 10px 25px;
+      font-size: 16px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease-in-out;
+    }
+
+    button:hover {
+      background-color: #004d40;
+    }
+
+    @media (max-width: 600px) {
+      .results-container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+
+      h3 {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="results-container">
+    <h1>Test Results</h1>
+
+    <h2>Spiral Test Result: {{ spiral_result }}</h2>
+    <h2>Audio Test Result: {{ audio_result }}</h2>
+    <h2>Overall Result: {{ overall_result }}</h2>
+
+    <h3>Waveform of Uploaded Audio:</h3>
+    {% if audio_waveform %}
+      <img src="{{ url_for('static', filename=audio_waveform) }}" alt="Audio Waveform">
+    {% else %}
+      <p>No waveform available</p>
+    {% endif %}
+
+    <button onclick="window.location.href='/start'">Go Back to Home</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Audio Upload</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #dbeafe, #e0f2f1);
+      margin: 0;
+    }
+
+    h1.page-title {
+      margin: 30px 0 10px;
+      font-family: Arial, sans-serif;
+      color: #004d40;
+      font-size: 32px;
+    }
+
+    .upload-container {
+      width: 600px;
+      padding: 30px;
+      text-align: center;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .upload-container:hover {
+      transform: scale(1.02);
+    }
+
+    .drop-area {
+      border: 3px dashed #00796b;
+      padding: 20px;
+      border-radius: 15px;
+      cursor: pointer;
+      background: rgba(0, 121, 107, 0.05);
+      transition: background 0.3s ease-in-out;
+    }
+
+    .drop-area:hover {
+      background: rgba(0, 121, 107, 0.1);
+    }
+
+    .file-info {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .audio-player {
+      margin-top: 10px;
+    }
+
+    .remove-btn,
+    #predict-btn {
+      margin-top: 10px;
+      padding: 8px 15px;
+      background: #00796b;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .remove-btn:hover,
+    #predict-btn:hover {
+      background: #00594c;
+    }
+
+    #result {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #333;
+      font-weight: bold;
+    }
+
+    #loading {
+      display: none;
+      margin-top: 15px;
+      font-size: 16px;
+      color: #00796b;
+      font-weight: bold;
+    }
+
+    #waveform-preview {
+      display: none;
+      margin: 20px auto 0;
+      width: 100%;
+      max-height: 300px;
+      border: 2px solid #00796b;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .home-button-container {
+      margin: 30px auto 20px;
+      text-align: center;
+    }
+
+    .home-button-container button {
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background-color: #004d40;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+
+    .home-button-container button:hover {
+      background-color: #00352d;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="page-title">🎧 Parkinson's Audio Test</h1>
+
+  <div class="upload-container">
+    <h2 style="color: #00796b;">Upload Your Audio</h2>
+
+    <div class="drop-area" id="drop-area">
+      <p>🎵 Drag & Drop or Click to Upload 🎶</p>
+      <input type="file" id="fileInput" accept="audio/*" style="display: none" />
+      <button id="fileInputBtn" style="padding: 8px 15px; background-color: #00796b; color: white; cursor: pointer; border-radius: 5px;">Choose File</button>
+    </div>
+
+    <div class="file-info" id="file-info"></div>
+    <audio controls class="audio-player" id="audio-player" style="display: none;"></audio>
+    <img id="waveform-preview" alt="Waveform Preview" />
+    <button class="remove-btn" id="remove-btn" style="display: none;">❌ Remove</button>
+    <button id="predict-btn">🧠 Check for Parkinson's</button>
+
+    <div id="result"></div>
+    <div id="loading">⏳ Analyzing audio, please wait...</div>
+  </div>
+
+  <!-- Go Back to Home Button -->
+  <div class="home-button-container">
+    <a href="/start" style="text-decoration: none;">
+      <button>🏠 Go Back to Home</button>
+    </a>
+  </div>
+
+  <script>
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('file-info');
+    const removeBtn = document.getElementById('remove-btn');
+    const audioPlayer = document.getElementById('audio-player');
+    const predictBtn = document.getElementById('predict-btn');
+    const resultDiv = document.getElementById('result');
+    const waveformImage = document.getElementById('waveform-preview');
+    const loading = document.getElementById('loading');
+  
+    // Open file input dialog when the user clicks on the drop area
+    dropArea.addEventListener('click', () => fileInput.click());
+  
+    fileInput.addEventListener('change', (event) => {
+      handleFile(event.target.files[0]);
+    });
+  
+    dropArea.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dropArea.style.borderColor = "#ff4b5c";
+    });
+  
+    dropArea.addEventListener('dragleave', () => {
+      dropArea.style.borderColor = "#ccc";
+    });
+  
+    dropArea.addEventListener('drop', (event) => {
+      event.preventDefault();
+      handleFile(event.dataTransfer.files[0]);
+    });
+  
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        audioPlayer.style.display = "block";
+        audioPlayer.src = e.target.result;
+        fileInfo.textContent = `File: ${file.name}`;
+        removeBtn.style.display = "inline-block";
+      };
+      reader.readAsDataURL(file);
+    }
+  
+    removeBtn.addEventListener('click', () => {
+      audioPlayer.style.display = "none";
+      fileInput.value = null;
+      fileInfo.textContent = "";
+      removeBtn.style.display = "none";
+      resultDiv.textContent = "";
+      waveformImage.style.display = "none";
+      waveformImage.src = "";
+      loading.style.display = "none";
+    });
+  
+    predictBtn.addEventListener('click', () => {
+      const formData = new FormData();
+      formData.append("audio", fileInput.files[0]);
+  
+      resultDiv.textContent = "";
+      waveformImage.style.display = "none";
+      loading.style.display = "block";
+  
+      fetch('/audio/predict', {
+        method: 'POST',
+        body: formData,
+      })
+      .then(response => response.json())
+      .then(data => {
+        resultDiv.textContent = `Prediction: ${data.result}`;
+        waveformImage.src = '/static/' + data.waveform + '?t=' + new Date().getTime();
+        waveformImage.style.display = "block";
+        loading.style.display = "none";
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        resultDiv.textContent = "❌ An error occurred. Please try again.";
+        loading.style.display = "none";
+      });
+    });
+  </script>
+  
+</body>
+</html>

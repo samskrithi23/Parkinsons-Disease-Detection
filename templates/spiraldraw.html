@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spiral Drawing for Parkinson's Detection</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .reference {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .reference img {
+            width: 200px;
+            border: 2px solid black;
+            background: white;
+        }
+
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            border: 2px solid black;
+            background-color: white;
+            cursor: crosshair;
+        }
+
+        canvas {
+            touch-action: none;
+            background-color: white;
+        }
+
+        .buttons {
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+
+        #clear {
+            background-color: red;
+            color: white;
+        }
+
+        #save {
+            background-color: green;
+            color: white;
+        }
+
+        #check {
+            background-color: blue;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        #result {
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Spiral Drawing for Parkinson's Detection</h2>
+
+    <div class="container">
+        <div class="reference">
+            <p>Reference Spiral:</p>
+            <img src="{{ url_for('static', filename='images/reference_image.jpg') }}" alt="Reference Image">
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="whiteboard" width="400" height="400"></canvas>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button id="clear">Clear</button>
+        <button id="save">Save</button>
+        <button id="check">Check for Parkinson's</button>
+    </div>
+    
+
+    <p id="result"></p>
+    <!-- Go Back to Home Button -->
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/start" style="text-decoration: none;">
+            <button style="
+                padding: 12px 28px;
+                font-size: 16px;
+                background-color: #6c5ce7;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+                transition: background-color 0.3s ease, transform 0.2s ease;
+            " 
+            onmouseover="this.style.backgroundColor='#5a4bcf'; this.style.transform='scale(1.05)';" 
+            onmouseout="this.style.backgroundColor='#6c5ce7'; this.style.transform='scale(1)';">
+                ⬅ Go Back to Home
+            </button>
+        </a>
+    </div>
+
+   
+
+    <script>
+        const canvas = document.getElementById("whiteboard");
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        let drawing = false;
+
+        function startPosition(e) {
+            drawing = true;
+            draw(e);
+        }
+
+        function endPosition() {
+            drawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!drawing) return;
+
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = "black";
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX ? e.clientX - rect.left : e.touches[0].clientX - rect.left;
+            const y = e.clientY ? e.clientY - rect.top : e.touches[0].clientY - rect.top;
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener("mousedown", startPosition);
+        canvas.addEventListener("mouseup", endPosition);
+        canvas.addEventListener("mousemove", draw);
+
+        canvas.addEventListener("touchstart", startPosition);
+        canvas.addEventListener("touchend", endPosition);
+        canvas.addEventListener("touchmove", draw);
+
+        document.getElementById("clear").addEventListener("click", () => {
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+        });
+
+        document.getElementById("save").addEventListener("click", () => {
+            const tempCanvas = document.createElement("canvas");
+            const tempCtx = tempCanvas.getContext("2d");
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            tempCtx.fillStyle = "white";
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            tempCtx.drawImage(canvas, 0, 0);
+
+            const link = document.createElement("a");
+            link.download = "spiral_drawing.png";
+            link.href = tempCanvas.toDataURL();
+            link.click();
+        });
+        document.getElementById("check").addEventListener("click", () => {
+        const dataURL = canvas.toDataURL("image/png");
+
+        fetch("/spiral/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image: dataURL }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("result").textContent = "Prediction: " + data.prediction;
+        })
+        .catch(error => {
+            document.getElementById("result").textContent = "Error: " + error;
+        });
+    });
+
+        
+    </script>
+</body>
+</html>
